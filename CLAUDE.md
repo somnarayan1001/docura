@@ -39,11 +39,11 @@ So far the owner has had each finished change pushed and published. Ask first be
 
 ## How the code is organised
 
-Everything is inside one IIFE in the last `<script>` of `pdf-press.html`. Search for these section markers: `// ---------- error log`, `saving files`, `status`, `loading PDFs`, `sample files`, `state`, `file rows`, `results`, `passing results to another PDF tool`, `MERGE`, `SPLIT`, `COMPRESS`, `IMAGES`, `IMAGE COMPRESS`, `IMAGE CONVERT`, `EXACT SIZE`, `IMAGE LINKS`, `OUTPUT SIZE ESTIMATES`, `FACEBOOK AD`, `theme`, `wiring`.
+Everything is inside one IIFE in the last `<script>` of `pdf-press.html`. Search for these section markers: `// ---------- error log`, `saving files`, `status`, `loading PDFs`, `sample files`, `state`, `file rows`, `results`, `passing results to another PDF tool`, `MERGE`, `SPLIT`, `COMPRESS`, `IMAGES`, `IMAGE COMPRESS`, `IMAGE CONVERT`, `EXACT SIZE`, `IMAGE LINKS`, `OUTPUT SIZE ESTIMATES`, `FACEBOOK AD`, `GOOGLE ADS TO EXCEL`, `theme`, `wiring`.
 
 Libraries:
 - Always loaded from cdnjs: pdf-lib 1.17.1, PDF.js 3.11.174 and JSZip 3.10.1. PDF.js runs on the main thread (`pdf.worker.min.js` loaded as a plain script), so pages render through `requestAnimationFrame`.
-- Loaded only when needed: heic2any 0.0.4 for HEIC, UTIF 3.1.0 and pako 2.1.0 for TIFF.
+- Loaded only when needed: heic2any 0.0.4 for HEIC, UTIF 3.1.0 and pako 2.1.0 for TIFF, Tesseract.js 5.1.1 (cdnjs; it fetches its worker, core and English data from jsdelivr) and SheetJS xlsx 0.18.5 for `gads`.
 - The claude.ai copy only allows scripts from cdnjs.cloudflare.com, cdn.jsdelivr.net/npm, unpkg.com, cdn.tailwindcss.com and code.jquery.com, each pinned to an exact version. Stylesheets only from Google Fonts.
 
 ### Current tools
@@ -57,6 +57,7 @@ Libraries:
 | `imgcompress` | Image | Quality, resize, same format / WebP / JPG |
 | `imgsize` | Image | Fits each image under a chosen size as JPG or WebP. Lowers quality first, then pixel dimensions |
 | `fbad` | Ads | Facebook Ad Downloader. Not a file tool: it is not in `state`, and the drop and paste handlers skip it. Paste an Ad Library link or Library ID; the extension reads the ad and saves its files. See below |
+| `gads` | Ads | Google Ads to Excel. Not a file tool either. Paste a Transparency Center link; the extension (1.1.0+) scrolls it and lists the ad cards; Docura reads each ad picture with Tesseract and writes an .xlsx. See below |
 | `convert` | Image | Mixed formats to JPG, PNG, WebP, BMP, or AVIF where the browser can encode it. Also takes a pasted image link, fetched directly by the browser, so the website must allow it (CORS) |
 
 ### Adding a tool
@@ -98,6 +99,10 @@ Element ids follow the tool id, and the `wiring` section connects them through `
   - `facebook.js` adds a Download button next to every "Library ID" on Ad Library pages.
   - The claude.ai copy can't reach the extension, so that tab points people to the public site.
   - If Facebook changes its page data, `extract.js` is the place to fix.
+- Google Ads to Excel (`gads`, owner's request, 2026-12-08) uses the same extension.
+  - **The extension never calls Google's services itself.** An attempt to replay the page's `SearchCreatives` request with its XSRF token was refused by Claude Code's safety check, so don't go back to that. Instead `background.js` opens the link in a **visible** tab (hidden tabs don't load more ads), injects `google.js`, which clicks "See all ads", scrolls (up 900 px, then to the bottom: a plain jump to the bottom doesn't trigger loading) and reads each `creative-preview` card: ad link (`/advertiser/AR…/creative/CR…`), picture link (`tpc.googlesyndication.com/archive/simgad/…`), advertiser, video icon. Ads repeat on the page, so they are keyed by `CR` id. Progress goes `google.js` → background → `bridge.js` → page (`type: "progress"`).
+  - Google shows text ads only as pictures (no text in the page or its data). Docura loads them directly (that host allows CORS), reads them with Tesseract (≈1 s per ad) and sorts lines in `sortAdText`: Google's link blue = headline (split on " - " / " | "), web-address line = display URL, a short indented line under the name = path such as "/ncr", rows ending in › = sitelinks (blue lines after the description = sitelink titles), "·"-separated short phrases = callouts, phone numbers, rating and Call/Website/Directions rows = other, low-confidence lines = other. Maps ads ("Search here") are flagged, not sorted.
+  - Tested against real clovedental.in ads: search ads with sitelinks, a call ad, a local ad and an image-with-photo ad sort correctly; Maps ads don't.
 - No Google Drive for logs. Errors are JSON: kept in the browser (last 20), with "Copy error details" and "Download error log (.json)" buttons. The owner chose to have people send the file by hand.
 - Brand: the Docura logo and dark indigo design from the owner's mockup, minus its hero. Tool cards are solid colour cards with an arrow, as in the owner's second mockup; their colours are the `--card-*` variables. The drop zone takes the selected card's tone class and shows a `dropArt` illustration beside it. Plain language in the interface.
 

@@ -5,6 +5,7 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 ## Open items
 
 **Not yet tested**
+- Google Ads to Excel with the extension installed: the visible tab, scrolling while it isn't the front tab, progress, 500+ ads, and sorting on other advertisers' ads.
 - The Docura Ad Downloader extension installed for real: the background tab, `chrome.downloads`, and Docura talking to it. Also Edge and Brave, Ad Library pages in other languages (the Download buttons look for "ID: <number>"), and ads that need a Facebook login.
 - HEIC, TIFF and real AVIF files as input. No sample files were available.
 - A real phone (only a simulated 375 px Android screen so far), including iPhone Safari.
@@ -24,6 +25,16 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 - Browser storage keys still use the old `pdfpress-` prefix for tabs and errors. Harmless, and renaming would lose saved choices.
 
 ## History
+
+### 2026-12-08: Google Ads to Excel (extension 1.1.0)
+- Owner's request: an Excel sheet of the ads on a Google Ads Transparency Center page (e.g. `?region=IN&domain=clovedental.in`), with the text in columns by kind: headlines, descriptions, sitelinks, callouts and so on.
+- New card **Google Ads to Excel** in Ad Tools. Paste the link, pick 40 / 100 / 200 / 500 / all ads, and press Make Excel. The extension opens the page in a new tab, scrolls it like a person would, reads the ad cards and closes the tab. Docura then reads the text in each ad picture with Tesseract.js in the browser, sorts it, and downloads `google-ads-<site>-<date>.xlsx`. There is a Stop button that saves what has been read so far.
+- Google shows text ads only as pictures, so text is read from each picture. The sheet has: #, advertiser, ad ID, name shown, display URL, full headline and Headline 1–3, description, Sitelink 1–4 (more columns if needed), callouts, phone, other text, all text read, read confidence, ad link, picture link and a note (no preview, video ad, Maps ad, low confidence). An About sheet records the source link and counts.
+- The extension does not call Google's services directly (an approach that reused the page's security token was refused by Claude Code's safety check). It only scrolls and reads the page.
+- Pasting a Transparency Center link anywhere on Docura opens this tool with the link filled in. It doesn't start by itself, so you can pick how many ads first.
+- Extension 1.1.0: new `google.js`, Google host permission, progress messages. Docura asks people with 1.0.0 to update.
+- Tested: collecting on the real page (160 unique ads in 9 s; about 1 in 4 text ads have no preview from Google); reading and sorting six real clovedental.in ads (search ads with sitelinks, call ad, local ad, image ad, Maps ad); the whole Docura flow and the Excel file with a stand-in for the extension, at 1366×650 and 375 px. **Not yet tested with the extension installed.**
+- `APP_VERSION` is now `2026-12-08.2`.
 
 ### 2026-12-08: Facebook Ad Downloader (new Ad Tools category)
 - Owner's request: a tool like the AdsLeadz Facebook ad downloader. Paste a Meta Ad Library link or Library ID and save the ad's videos (HD and SD), images, video covers and text (`ad-details.txt` with page, dates, headline, link and every text version).

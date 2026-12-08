@@ -56,8 +56,45 @@ async function download({ id, page, files = [], text }) {
   return { count, folder };
 }
 
+// Google Ads Transparency Center: open the link in a tab, let google.js scroll it and read the ad cards.
+// The tab is shown while it scrolls, because browsers pause pages in hidden tabs.
+async function collectGoogle(url, limit, sender) {
+  let u;
+  try { u = new URL(url); } catch (_) { throw new Error("That isn't a link."); }
+  if (u.protocol !== "https:" || u.hostname !== "adstransparency.google.com") throw new Error("Use a link from adstransparency.google.com.");
+  limit = Math.max(1, Math.min(5000, Number(limit) || 40));
+  const from = sender && sender.tab;
+  const tab = await chrome.tabs.create({ url: u.href, active: true, index: from ? from.index + 1 : undefined, windowId: from ? from.windowId : undefined });
+  const progress = n => from && chrome.tabs.sendMessage(from.id, { docuraProgress: true, n, limit }).catch(() => {});
+  const listener = (m, s) => { if (s.tab && s.tab.id === tab.id && m && m.type === "googleProgress") progress(m.n); };
+  chrome.runtime.onMessage.addListener(listener);
+  try {
+    await waitForLoad(tab.id, 45000);
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["google.js"] });
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: async lim => {
+        try {
+          const data = await self.docuraCollectGoogleAds(lim, n => chrome.runtime.sendMessage({ type: "googleProgress", n }).catch(() => {}));
+          return { ok: true, data };
+        } catch (e) { return { ok: false, error: e.message || String(e) }; }
+      },
+      args: [limit],
+    });
+    const r = res && res.result;
+    if (!r) throw new Error("The Transparency Center page closed before it finished.");
+    if (!r.ok) throw new Error(r.error);
+    return r.data;
+  } finally {
+    chrome.runtime.onMessage.removeListener(listener);
+    chrome.tabs.remove(tab.id).catch(() => {});
+    if (from) chrome.tabs.update(from.id, { active: true }).catch(() => {});
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const job = msg && msg.type === "getAd" ? getAd(String(msg.id)).then(ad => ({ ok: true, ad }))
+    : msg && msg.type === "googleAds" ? collectGoogle(String(msg.url || ""), msg.limit, sender).then(data => ({ ok: true, data }))
     : msg && msg.type === "download" ? download(msg).then(r => ({ ok: true, ...r }))
     : msg && msg.type === "ping" ? Promise.resolve({ ok: true, version: chrome.runtime.getManifest().version })
     : null;
