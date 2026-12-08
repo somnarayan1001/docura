@@ -196,6 +196,28 @@ button { font-family: var(--f-body); }
 .url-box .hint { margin: 0; color: var(--muted); font-size: 13px; }
 .url-err { color: var(--bad); font-size: 13px; overflow-wrap: anywhere; }
 .url-err a { color: inherit; font-weight: 600; }
+/* Facebook ad downloader */
+.fbad-box { cursor: default; }
+.fbad-form { width: 100%; max-width: 620px; margin-top: 6px; }
+.fbad-form .btn.primary { width: auto; }
+.drop-hint.ok { color: var(--good); }
+.fbad-install, .fbad-result { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.fbad-install h3 { margin: 0 0 8px; font-size: 15px; }
+.fbad-install ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.fbad-install code { font: 13px var(--f-mono); background: var(--sunken); padding: 1px 6px; border-radius: 6px; }
+.fbad-install .hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.fbad-result { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; animation: rise .35s ease-out; }
+.fbad-result:not(:has(> .fbad-preview)) { grid-template-columns: minmax(0, 1fr); }
+.fbad-preview { width: 160px; max-height: 240px; object-fit: contain; border-radius: 10px; background: var(--sunken); }
+.fbad-info { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.fbad-info h3 { margin: 0; font-size: 16px; }
+.fbad-meta { color: var(--muted); font-size: 13px; }
+.fbad-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; max-height: 7.5em; overflow: auto; background: var(--sunken); border-radius: 10px; padding: 8px 10px; }
+.fbad-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.fbad-done { font-size: 13px; color: var(--good); overflow-wrap: anywhere; }
+.fbad-done.err { color: var(--bad); }
+/* A category with a single card: keep the card card-sized */
+.tab:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) { max-width: 360px; }
 .files { display: grid; gap: 8px; align-content: start; list-style: none; margin: 0; padding: 0; }
 .file { display: grid; grid-template-columns: auto 44px 1fr auto; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; }
 .file.single { grid-template-columns: 44px 1fr auto; }
@@ -386,6 +408,11 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
   .tab b { font-size: 13.5px; }
   .tab small { display: none; }
   .tab:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
+  .tab:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) { max-width: none; }
+  .cat svg { display: none; }
+  .cat { padding: 8px 6px; }
+  .fbad-result { grid-template-columns: 1fr; }
+  .fbad-preview { width: 100%; }
   .drop { padding: 22px 16px; min-height: 0; }
   .features { grid-template-columns: 1fr; }
   .feature, .feature:first-child { border-left: 0; padding: 0; }
@@ -401,7 +428,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-  .job, .results, .file.enter, .done-ic, .drop-icon, .drop-art .badge, .drop.over, .thumb:empty, .progress i, .est-total, .pipe, .cd-ring .bar { animation: none !important; }
+  .job, .results, .fbad-result, .file.enter, .done-ic, .drop-icon, .drop-art .badge, .drop.over, .thumb:empty, .progress i, .est-total, .pipe, .cd-ring .bar { animation: none !important; }
   .done-ic path { stroke-dashoffset: 0; }
   .progress.indeterminate i { width: 100%; opacity: .5; }
 }
@@ -434,6 +461,9 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
       <button class="cat" role="tab" id="cat-img" aria-selected="false" data-cat="img">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
         Image Tools</button>
+      <button class="cat" role="tab" id="cat-ads" aria-selected="false" data-cat="ads">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8M20 5a9 9 0 0 1 0 14"/></svg>
+        Ad Tools</button>
     </div>
     <div class="top-actions">
       <span class="privacy">
@@ -486,6 +516,11 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
     <button class="tab tone-blue" role="tab" id="tab-convert" aria-selected="false" data-tool="convert" data-cat="img" hidden>
       <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a8 8 0 0 1 14-3l2 2M20 3v4h-4"/><path d="M20 16a8 8 0 0 1-14 3l-2-2M4 21v-4h4"/></svg></span>
       <span><b>Convert Images</b><small>JPG, PNG, WebP, HEIC and more</small></span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <button class="tab tone-blue" role="tab" id="tab-fbad" aria-selected="false" data-tool="fbad" data-cat="ads" hidden>
+      <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="m10 8.5 4 2.5-4 2.5z"/><path d="M12 17v4M9 19l3 2 3-2"/></svg></span>
+      <span><b>Facebook Ad Downloader</b><small>Save ad videos, images and text</small></span>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
   </nav>
@@ -753,6 +788,31 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
     <div id="res-convert"></div>
   </section>
 
+  <!-- FACEBOOK AD DOWNLOADER: the Docura Ad Downloader extension reads the ad in the visitor's own browser -->
+  <section class="panel" id="panel-fbad" role="tabpanel" aria-labelledby="tab-fbad" hidden>
+    <div class="drop fbad-box tone-blue" data-drop="fbad">
+      <div class="big">Facebook Ad <em>Downloader</em></div>
+      <p>Paste a link from Meta's Ad Library to save the ad's videos, images and text. The Docura extension gets them in your own browser, so nothing goes through a server.</p>
+      <form class="url-row fbad-form" id="fbad-form" novalidate>
+        <input type="text" id="fbad-input" placeholder="Ad Library link or Library ID" autocomplete="off" spellcheck="false" aria-label="Ad Library link or Library ID">
+        <button class="btn primary" id="go-fbad" type="submit">Get ad</button>
+      </form>
+      <span class="drop-hint" id="fbad-ext-state">Checking for the Docura extension…</span>
+    </div>
+    <div class="fbad-install" id="fbad-install" hidden>
+      <h3>Install the Docura Ad Downloader extension (one time)</h3>
+      <ol>
+        <li><a class="btn small" id="fbad-zip" href="docura-ad-downloader.zip" download>Download the extension (.zip)</a> and unzip it into a folder you'll keep.</li>
+        <li>In Chrome, Edge or Brave, open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
+        <li>Click <b>Load unpacked</b> and choose the unzipped folder.</li>
+        <li>Reload this page.</li>
+      </ol>
+      <p class="hint">Desktop browsers only. The extension also adds a "Download" button to every ad on the Ad Library website.</p>
+    </div>
+    <div id="status-fbad"></div>
+    <div id="res-fbad"></div>
+  </section>
+
   <section class="features" aria-label="Why Docura">
     <div class="feature tone-green">
       <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
@@ -808,7 +868,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
   // Each error becomes a JSON report: kept in this browser (last 20), downloadable as a .json file,
   // and POSTed as JSON to LOG_ENDPOINT once one is set. Reports never include file contents or file names.
   const LOG_ENDPOINT = "";
-  const APP_VERSION = "2026-11-12.1";
+  const APP_VERSION = "2026-12-08.1";
   let diag = {};
   const fileFacts = list => list.map(x => x.format
     ? { sizeMB: +(x.size / 1048576).toFixed(2), format: x.format, ext: (x.name.match(/\.([^.]+)$/) || [])[1] || "", dims: x.width + "x" + x.height, sample: x.sample }
@@ -2163,6 +2223,120 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
   })();
   [["img-quality", "img-quality-out"], ["conv-quality", "conv-quality-out"]].forEach(([i, o]) => $("#" + i).addEventListener("input", e => $("#" + o).textContent = e.target.value));
 
+  // ---------- FACEBOOK AD ----------
+  // The Docura Ad Downloader extension (extension/ folder in the repository) opens the ad in the visitor's own
+  // browser and saves its files. This page only talks to it through window.postMessage; nothing goes to a server.
+  const PUBLIC_SITE = "https://somnarayan1001.github.io/docura/";
+  const fbad = { ext: null, reqs: new Map(), n: 0, ad: null };
+  const extOrigin = () => location.origin && location.origin !== "null" ? location.origin : "*";
+  const onDocuraSite = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+  function extCall(msg, ms = 90000) {
+    return new Promise((resolve, reject) => {
+      const reqId = ++fbad.n;
+      const timer = setTimeout(() => { fbad.reqs.delete(reqId); reject(new Error("The extension didn't answer. Reload the page and try again.")); }, ms);
+      fbad.reqs.set(reqId, r => { clearTimeout(timer); resolve(r); });
+      window.postMessage({ source: "docura", reqId, ...msg }, extOrigin());
+    });
+  }
+  window.addEventListener("message", e => {
+    if (e.source !== window || !e.data || e.data.source !== "docura-ext") return;
+    const m = e.data;
+    if (m.type === "ready" && !fbad.ext) { fbad.ext = String(m.version || "?"); showExtState(); }
+    if (m.type === "result" && fbad.reqs.has(m.reqId)) { const done = fbad.reqs.get(m.reqId); fbad.reqs.delete(m.reqId); done(m); }
+  });
+  function showExtState() {
+    const s = $("#fbad-ext-state");
+    s.classList.toggle("ok", !!fbad.ext);
+    s.textContent = fbad.ext ? "Docura extension " + fbad.ext + " is ready. You can also paste a link anywhere on this page (Ctrl+V)."
+      : onDocuraSite ? "The Docura extension isn't installed in this browser yet. The steps are below."
+      : "This copy of Docura can't reach the extension. Use the public site: " + PUBLIC_SITE;
+    $("#fbad-install").hidden = !!fbad.ext;
+  }
+  if (!onDocuraSite) $("#fbad-zip").href = PUBLIC_SITE + "docura-ad-downloader.zip";
+  try { window.postMessage({ source: "docura", type: "ping" }, extOrigin()); } catch (_) {}
+  setTimeout(() => { if (!fbad.ext) showExtState(); }, 1200);
+
+  // A Library ID from a pasted Ad Library link, or the number on its own
+  function adId(text) {
+    text = String(text || "").trim();
+    if (/^\d{5,25}$/.test(text)) return text;
+    try {
+      const u = new URL(text);
+      if (!/(^|\.)facebook\.com$/.test(u.hostname)) return null;
+      const id = u.searchParams.get("id");
+      if (id && /^\d{5,25}$/.test(id)) return id;
+    } catch (_) {}
+    return null;
+  }
+  const adFileName = m => m.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "." + m.ext;
+
+  async function saveAd(ad, files, withText, btn) {
+    const done = $("#fbad-done");
+    btn.disabled = true;
+    done.className = "fbad-done"; done.textContent = "Saving…";
+    try {
+      const r = await extCall({ type: "download", id: ad.id, page: ad.page, files: files.map(m => ({ url: m.url, name: adFileName(m) })), text: withText ? ad.text : "" });
+      if (!r.ok) throw new Error(r.error);
+      done.textContent = "Saved " + r.count + (r.count === 1 ? " file" : " files") + " to Downloads/" + r.folder;
+    } catch (err) {
+      done.className = "fbad-done err"; done.textContent = err.message;
+    } finally { btn.disabled = false; }
+  }
+
+  function showFbAd(ad) {
+    fbad.ad = ad;
+    const real = ad.media.filter(m => m.kind !== "cover");
+    const preview = ad.preview ? el("img", { class: "fbad-preview", src: ad.preview, alt: "Ad preview", referrerpolicy: "no-referrer" }) : null;
+    if (preview) preview.addEventListener("error", () => preview.remove());
+    const fileBtns = ad.media.map(m => {
+      const b = el("button", { class: "btn small", type: "button", text: "⬇ " + m.label });
+      b.addEventListener("click", () => saveAd(ad, [m], false, b));
+      return b;
+    });
+    const textBtn = el("button", { class: "btn small", type: "button", text: "⬇ Ad text (.txt)" });
+    textBtn.addEventListener("click", () => saveAd(ad, [], true, textBtn));
+    const copyBtn = el("button", { class: "btn small", type: "button", text: "Copy ad text" });
+    copyBtn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(ad.texts.join("\n\n")); copyBtn.textContent = "Copied"; } catch (_) { copyBtn.textContent = "Couldn't copy"; }
+    });
+    const all = el("button", { class: "btn primary", type: "button", text: "Download all (" + (real.length + 1) + (real.length ? " files)" : " file)") });
+    all.addEventListener("click", () => saveAd(ad, real, true, all));
+    const meta = ["Library ID " + ad.id, ad.start && "started " + ad.start, ad.active ? "active" : "inactive"].filter(Boolean).join(" · ");
+    const card = el("div", { class: "fbad-result" }, [
+      preview,
+      el("div", { class: "fbad-info" }, [
+        el("h3", { text: ad.page || "Ad" }),
+        el("div", { class: "fbad-meta", text: meta }),
+        ad.texts[0] ? el("p", { class: "fbad-text", text: ad.texts[0] }) : null,
+        real.length ? null : el("div", { class: "fbad-meta", text: "No video or image was found for this ad. You can still save its text." }),
+        el("div", { class: "fbad-btns" }, [...fileBtns, textBtn, copyBtn]),
+        el("div", {}, all),
+        el("div", { class: "fbad-done", id: "fbad-done", role: "status" }),
+      ]),
+    ]);
+    $("#res-fbad").replaceChildren(card);
+    card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  }
+
+  $("#fbad-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = adId($("#fbad-input").value);
+    if (!id) return setStatus("fbad", "err", "Paste a link from the Meta Ad Library (it has id= in it), or just the Library ID number.");
+    if (!fbad.ext) { showExtState(); return setStatus("fbad", "err", onDocuraSite ? "Install the Docura extension first (steps below), then reload this page." : "This copy can't reach the extension. Open " + PUBLIC_SITE + " instead."); }
+    const btn = $("#go-fbad");
+    btn.disabled = true;
+    $("#res-fbad").replaceChildren();
+    setStatus("fbad", "info", "Opening the ad on Facebook in a background tab…");
+    try {
+      const r = await extCall({ type: "getAd", id });
+      if (!r.ok) throw new Error(r.error);
+      setStatus("fbad", "", "");
+      showFbAd(r.ad);
+    } catch (err) {
+      setStatus("fbad", "err", err.message);
+    } finally { btn.disabled = false; }
+  });
+
   // ---------- theme ----------
   // Dark is Docura's default look; the button flips to light and remembers the choice
   function applyTheme(t) {
@@ -2200,7 +2374,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
 
   // Illustration beside the drop zone: one or two documents and a badge showing what the tool does
   function dropArt(tool) {
-    const label = IMG_TOOLS.includes(tool) ? "IMG" : "PDF";
+    const label = tool === "fbad" ? "AD" : IMG_TOOLS.includes(tool) ? "IMG" : "PDF";
     const two = tool === "merge" || tool === "convert";
     const glyph = {
       merge: '<path d="M0-11v22M-11 0h22"/>',
@@ -2210,6 +2384,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
       pdfsize: '<circle r="11"/><circle r="5"/><circle r="1" fill="#fff"/>',
       imgsize: '<circle r="11"/><circle r="5"/><circle r="1" fill="#fff"/>',
       convert: '<path d="M-10-3a10 10 0 0 1 18-5l2 2M10-11v5H5M10 3a10 10 0 0 1-18 5l-2-2M-10 11V6h-5"/>',
+      fbad: '<path d="M0-11V5M-7-2 0 5l7-7M-10 11h20"/>',
     }[tool];
     const doc = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0h50l20 20v74a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z" fill="#eef0fb"/><path d="M50 0v14a6 6 0 0 0 6 6h14z" fill="#c9cde6"/><rect x="-8" y="40" width="62" height="24" rx="6" fill="var(--card-a)"/><text x="23" y="58" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="700" font-size="16" fill="#fff">${label}</text></g>`;
     return `<svg viewBox="0 0 240 180"><ellipse cx="118" cy="96" rx="104" ry="74" fill="color-mix(in srgb, var(--card-a) 22%, transparent)"/>` +
@@ -2245,12 +2420,18 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
       finally { e.target.disabled = false; }
     });
   });
+  { // The ad downloader has no drop zone of its own, but it gets the same illustration
+    const art = el("div", { class: "drop-art", "aria-hidden": "true" });
+    art.innerHTML = dropArt("fbad"); // our own static markup
+    $('[data-drop="fbad"]').prepend(art);
+  }
   // Let a PDF dropped anywhere on the page go to the active tool instead of opening in the browser
   document.addEventListener("dragover", e => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); });
   document.addEventListener("drop", async e => {
     if (e.defaultPrevented || !e.dataTransfer.files.length) return; // a drop zone already took it
     e.preventDefault();
     const tool = $(".tab[aria-selected='true']").dataset.tool;
+    if (!state[tool]) return; // a tool without files
     addItems(tool, await readFiles(tool, e.dataTransfer.files));
   });
   // Paste (Ctrl+V): an image copied in a browser, or files copied in File Explorer / Finder, go to the active tool
@@ -2266,6 +2447,14 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
     if (!files.length) {
       // A copied image link pasted outside a text box on Convert goes into the link box
       const text = (cd.getData("text/plain") || "").trim();
+      // An Ad Library link pasted outside a text box opens the ad downloader, from any tool
+      if (!typing && (/facebook\.com\/ads\/library/i.test(text) || (tool === "fbad" && adId(text)))) {
+        e.preventDefault();
+        showTool("fbad");
+        $("#fbad-input").value = text;
+        $("#fbad-form").requestSubmit();
+        return;
+      }
       if (!typing && tool === "convert" && /^https?:\/\/\S+$/i.test(text)) {
         e.preventDefault();
         $("#url-input").value = text;
@@ -2274,6 +2463,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
       return;
     }
     if (target && target.closest("textarea, [contenteditable]:not([contenteditable='false'])")) return;
+    if (!state[tool]) return; // a tool without files
     e.preventDefault();
     // Browsers name a copied picture "image.png"; give each one its own name so downloads don't collide
     files = files.map(f => {

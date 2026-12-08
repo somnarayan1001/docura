@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Docura Ad Downloader",
+  "version": "1.0.0",
+  "description": "Save the videos, images and text of ads in Meta's Ad Library. Works with Docura. Nothing is sent to any server.",
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "permissions": ["downloads", "scripting"],
+  "host_permissions": ["https://www.facebook.com/*", "https://*.fbcdn.net/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.facebook.com/ads/library*"],
+      "js": ["extract.js", "facebook.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://somnarayan1001.github.io/docura/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

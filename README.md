@@ -15,6 +15,9 @@ Docura: PDF & image tools that run in your browser. Files are processed on your 
 - **Compress to Exact Size** – pick a limit like 50 KB, and each image is saved as JPG or WebP as close to it as possible without going over. Quality drops first, then pixel dimensions if needed
 - **Convert** – mix any formats in one batch and convert them all to JPG, PNG, WebP, BMP (or AVIF where the browser supports it). Each file's real format is detected from its contents, so mislabeled files still convert correctly. You can also paste a link to an image on the web; your browser gets it directly from that website, which works only if the website allows it.
 
+## Ad tools
+- **Facebook Ad Downloader** – paste a Meta Ad Library link (or Library ID) to save the ad's videos (HD and SD), images and text. Needs the free Docura Ad Downloader extension for desktop Chrome, Edge or Brave, installed with Developer mode → Load unpacked from [`docura-ad-downloader.zip`](https://somnarayan1001.github.io/docura/docura-ad-downloader.zip) (source in [`extension/`](extension/)). The extension opens the ad in your own browser and saves the files straight from Facebook, so nothing goes through a server. It also adds a Download button to every ad on the Ad Library website.
+
 Reads JPG, PNG, WebP, GIF, BMP, TIFF, HEIC/HEIF, AVIF, ICO and SVG.
 
 Add files by choosing them, dragging them in, or pasting with Ctrl+V: an image copied in your browser ("Copy image"), or files copied on your computer.

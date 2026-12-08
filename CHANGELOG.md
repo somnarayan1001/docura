@@ -5,6 +5,7 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 ## Open items
 
 **Not yet tested**
+- The Docura Ad Downloader extension installed for real: the background tab, `chrome.downloads`, and Docura talking to it. Also Edge and Brave, Ad Library pages in other languages (the Download buttons look for "ID: <number>"), and ads that need a Facebook login.
 - HEIC, TIFF and real AVIF files as input. No sample files were available.
 - A real phone (only a simulated 375 px Android screen so far), including iPhone Safari.
 - Compress to Exact Size with real photos and large PDFs. It was only tested with the generated sample files, and speed on big files is unknown.
@@ -23,6 +24,15 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 - Browser storage keys still use the old `pdfpress-` prefix for tabs and errors. Harmless, and renaming would lose saved choices.
 
 ## History
+
+### 2026-12-08: Facebook Ad Downloader (new Ad Tools category)
+- Owner's request: a tool like the AdsLeadz Facebook ad downloader. Paste a Meta Ad Library link or Library ID and save the ad's videos (HD and SD), images, video covers and text (`ad-details.txt` with page, dates, headline, link and every text version).
+- A web page can't read Facebook (CORS) and Facebook refuses plain requests (403), so the work is done by a new Chrome extension, **Docura Ad Downloader**, in `extension/`. It opens the ad in a background tab of the visitor's own browser, reads the ad data Facebook puts in the page, and saves the files with Chrome's downloads into `Downloads/Docura ads/<page> - <id>/`. No server is involved. A bookmark button was considered first; the owner chose the extension, installed unpacked through Developer mode, not the Chrome Web Store.
+- The extension also adds a "Download" button next to every Library ID on Ad Library pages.
+- New third category, **Ad Tools**, with the Facebook Ad Downloader card. The tab detects the extension, shows install steps and a `docura-ad-downloader.zip` download when it's missing, and a result card with a preview, the ad text and one button per file plus "Download all". Pasting an Ad Library link anywhere on the page (outside a text box) opens this tool and fetches the ad.
+- `build.sh` now also builds `docura-ad-downloader.zip`. On phones the category icons are hidden so the three categories fit.
+- Tested: the extension's reading code on the real Ad Library page (the owner's example ad 1160955566468447 has two image versions and no video; ad 2204737446745706 gave two videos in HD and SD), the Download buttons on the Ad Library page, and the Docura tab with a stand-in for the extension at 1366×650 and 375 px (no sideways scrolling). **Not yet tested with the extension actually installed** (background tab, saving files, the Docura connection).
+- `APP_VERSION` is now `2026-12-08.1`.
 
 ### 2026-11-12: Drop zone matches the selected card
 - Owner's request, from their mockup: the drop zone now takes the colour of the selected tool card (violet, pink, green or blue), with a coloured border, glow and tint.

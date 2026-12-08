@@ -20,3 +20,16 @@ HEAD
   printf '\n</body>\n</html>\n'
 } > index.html
 echo "built index.html"
+
+# Zip the Chrome extension for the Facebook Ad Downloader (fixed timestamps, so the zip only changes when its files do)
+python - <<'PY'
+import os, zipfile
+src = "extension"
+with zipfile.ZipFile("docura-ad-downloader.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for name in sorted(os.listdir(src)):
+        info = zipfile.ZipInfo("docura-ad-downloader/" + name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        with open(os.path.join(src, name), "rb") as f:
+            z.writestr(info, f.read())
+PY
+echo "built docura-ad-downloader.zip"
