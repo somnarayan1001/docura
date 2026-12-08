@@ -917,7 +917,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
   // Each error becomes a JSON report: kept in this browser (last 20), downloadable as a .json file,
   // and POSTed as JSON to LOG_ENDPOINT once one is set. Reports never include file contents or file names.
   const LOG_ENDPOINT = "";
-  const APP_VERSION = "2026-12-08.2";
+  const APP_VERSION = "2026-12-08.3";
   let diag = {};
   const fileFacts = list => list.map(x => x.format
     ? { sizeMB: +(x.size / 1048576).toFixed(2), format: x.format, ext: (x.name.match(/\.([^.]+)$/) || [])[1] || "", dims: x.width + "x" + x.height, sample: x.sample }
@@ -2499,8 +2499,19 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
     };
   }
 
+  // Ask the extension for the picture first: ad blockers often stop web pages from loading Google's ad
+  // pictures, but they don't block the extension. Fall back to loading it directly.
+  async function getPicture(src) {
+    if (fbad.ext && newerThan(fbad.ext, "1.2.0")) {
+      const r = await extCall({ type: "googleImage", url: src }, 60000).catch(() => null);
+      if (r && r.ok) return loadPicture(r.dataUrl);
+    }
+    try { return await loadPicture(src); }
+    catch (_) { throw new Error("Couldn't load this ad's picture. If you use an ad blocker, update the Docura extension to 1.2.0 or allow tpc.googlesyndication.com."); }
+  }
+
   async function readAd(ad) {
-    const img = await loadPicture(ad.image);
+    const img = await getPicture(ad.image);
     const c = document.createElement("canvas");
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const ctx = c.getContext("2d", { willReadFrequently: true });
@@ -2597,7 +2608,7 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
     const link = gatLink($("#gads-input").value);
     if (!link) return setStatus("gads", "err", "Paste a link from adstransparency.google.com, for example the page of a website or advertiser.");
     if (!fbad.ext) { showExtState(); return setStatus("gads", "err", onDocuraSite ? "Install the Docura extension first (steps below), then reload this page." : "This copy can't reach the extension. Open " + PUBLIC_SITE + " instead."); }
-    if (!newerThan(fbad.ext, "1.1.0")) return setStatus("gads", "err", "Your Docura extension is version " + fbad.ext + ". Download the new .zip below, unzip it over the old folder, click the extension's reload button in chrome://extensions, then reload this page.", null);
+    if (!newerThan(fbad.ext, "1.2.0")) return setStatus("gads", "err", "Your Docura extension is version " + fbad.ext + " and this tool needs 1.2.0. Download the new .zip below, unzip it over the old folder, click the extension's reload button in chrome://extensions, then reload this page.", null);
     const limit = Number($("#gads-limit").value);
     const btn = $("#go-gads");
     btn.disabled = true; gads.stop = false;
@@ -2617,13 +2628,15 @@ footer p { margin: 0 0 2px; max-width: 120ch; }
       const read = new Array(ads.length).fill(null);
       const stopBtn = el("button", { class: "btn small", type: "button", text: "Stop and save what's read" });
       stopBtn.addEventListener("click", () => { gads.stop = true; stopBtn.disabled = true; });
-      let done = 0;
+      let done = 0, failed = 0;
       for (let i = 0; i < ads.length; i++) {
         if (gads.stop) break;
         if (ads[i].hidden) continue;
         setStatus("gads", "info", "Reading ad " + (done + 1) + " of " + toRead.length + "…", 0.2 + 0.78 * (done / toRead.length));
         if (!$("#status-gads .gads-stop")) { stopBtn.classList.add("gads-stop"); $("#status-gads .job")?.append(stopBtn); }
-        try { read[i] = await readAd(ads[i]); } catch (err) { ads[i].error = "Couldn't read this ad's picture"; }
+        try { read[i] = await readAd(ads[i]); } catch (err) { ads[i].error = err.message || "Couldn't read this ad's picture"; failed++; }
+        // Every picture failing means something is blocking them: stop early and say so
+        if (failed >= 3 && failed === done + 1) throw new Error((ads[i].error || "Couldn't load the ad pictures.") + " No ads could be read.");
         done++;
       }
       gads.rows = { ...gadsRows(ads, read), meta: { link, total, read: read.filter(Boolean).length, hidden: ads.length - toRead.length } };

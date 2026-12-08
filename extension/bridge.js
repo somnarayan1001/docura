@@ -9,7 +9,7 @@
     const m = e.data;
     if (!m || m.source !== "docura" || !m.type) return;
     if (m.type === "ping") return post({ type: "ready" });
-    if (m.type !== "getAd" && m.type !== "download" && m.type !== "googleAds") return;
+    if (m.type !== "getAd" && m.type !== "download" && m.type !== "googleAds" && m.type !== "googleImage") return;
     const { source, reqId, ...msg } = m;
     chrome.runtime.sendMessage(msg)
       .then(res => post({ type: "result", reqId, ...res }))

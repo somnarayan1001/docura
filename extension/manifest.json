@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Docura Ad Downloader",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Save Meta Ad Library ads, and collect Google Ads Transparency Center ads for Docura's Excel export. Nothing is sent to any server.",
   "icons": {
     "16": "icon-16.png",
@@ -15,7 +15,8 @@
   "host_permissions": [
     "https://www.facebook.com/*",
     "https://*.fbcdn.net/*",
-    "https://adstransparency.google.com/*"
+    "https://adstransparency.google.com/*",
+    "https://tpc.googlesyndication.com/*"
   ],
   "background": {
     "service_worker": "background.js"

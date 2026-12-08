@@ -92,8 +92,23 @@ async function collectGoogle(url, limit, sender) {
   }
 }
 
+// An ad picture for Docura to read. Ad blockers often block this server for web pages, but not for this extension.
+async function googleImage(url) {
+  let u;
+  try { u = new URL(url); } catch (_) { throw new Error("Bad picture link."); }
+  if (u.protocol !== "https:" || !/(^|\.)googlesyndication\.com$/.test(u.hostname)) throw new Error("Only Google ad pictures can be fetched.");
+  const r = await fetch(u.href, { credentials: "omit" });
+  if (!r.ok) throw new Error("Google didn't send the picture (" + r.status + ").");
+  const type = r.headers.get("content-type") || "image/png";
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return "data:" + type + ";base64," + btoa(bin);
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const job = msg && msg.type === "getAd" ? getAd(String(msg.id)).then(ad => ({ ok: true, ad }))
+    : msg && msg.type === "googleImage" ? googleImage(String(msg.url || "")).then(dataUrl => ({ ok: true, dataUrl }))
     : msg && msg.type === "googleAds" ? collectGoogle(String(msg.url || ""), msg.limit, sender).then(data => ({ ok: true, data }))
     : msg && msg.type === "download" ? download(msg).then(r => ({ ok: true, ...r }))
     : msg && msg.type === "ping" ? Promise.resolve({ ok: true, version: chrome.runtime.getManifest().version })

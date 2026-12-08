@@ -26,6 +26,13 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 
 ## History
 
+### 2026-12-08: Google Ads to Excel reads 0 ads with an ad blocker (extension 1.2.0)
+- Owner's report: "Read 0 of 40 ads". In the owner's Chrome, Docura couldn't load any ad picture from `tpc.googlesyndication.com` (the picture and Tesseract's own request both failed), most likely because an ad blocker blocks that server for web pages.
+- Fix: the extension now fetches each ad picture itself (new `googleImage` message, new host permission for `tpc.googlesyndication.com`; other extensions' blocking doesn't apply to it) and hands it to Docura. Docura falls back to loading pictures directly with older extensions.
+- If the first pictures all fail, Docura stops and explains, instead of producing an empty sheet. Each unreadable row's note says why.
+- Extension 1.2.0; the Google tool asks for it. `APP_VERSION` is now `2026-12-08.3`.
+- Tested with a stand-in extension in the browser pane. Not yet tested with the real extension in the owner's Chrome.
+
 ### 2026-12-08: Google Ads to Excel (extension 1.1.0)
 - Owner's request: an Excel sheet of the ads on a Google Ads Transparency Center page (e.g. `?region=IN&domain=clovedental.in`), with the text in columns by kind: headlines, descriptions, sitelinks, callouts and so on.
 - New card **Google Ads to Excel** in Ad Tools. Paste the link, pick 40 / 100 / 200 / 500 / all ads, and press Make Excel. The extension opens the page in a new tab, scrolls it like a person would, reads the ad cards and closes the tab. Docura then reads the text in each ad picture with Tesseract.js in the browser, sorts it, and downloads `google-ads-<site>-<date>.xlsx`. There is a Stop button that saves what has been read so far.
