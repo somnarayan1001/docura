@@ -5,7 +5,7 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 ## Open items
 
 **Not yet tested**
-- Google Ads to Excel with the extension installed: the visible tab, scrolling while it isn't the front tab, progress, 500+ ads, and sorting on other advertisers' ads.
+- Google Ads to Excel: 500+ ads, scrolling while the collecting tab isn't the front tab, and sorting on other advertisers' ads. (The owner confirmed the basic run works in their Chrome with extension 1.2.0.)
 - The Docura Ad Downloader extension installed for real: the background tab, `chrome.downloads`, and Docura talking to it. Also Edge and Brave, Ad Library pages in other languages (the Download buttons look for "ID: <number>"), and ads that need a Facebook login.
 - HEIC, TIFF and real AVIF files as input. No sample files were available.
 - A real phone (only a simulated 375 px Android screen so far), including iPhone Safari.
@@ -31,7 +31,7 @@ Newest first. Add an entry with every change, and keep "Open items" current.
 - Fix: the extension now fetches each ad picture itself (new `googleImage` message, new host permission for `tpc.googlesyndication.com`; other extensions' blocking doesn't apply to it) and hands it to Docura. Docura falls back to loading pictures directly with older extensions.
 - If the first pictures all fail, Docura stops and explains, instead of producing an empty sheet. Each unreadable row's note says why.
 - Extension 1.2.0; the Google tool asks for it. `APP_VERSION` is now `2026-12-08.3`.
-- Tested with a stand-in extension in the browser pane. Not yet tested with the real extension in the owner's Chrome.
+- Tested with a stand-in extension in the browser pane. The owner then confirmed it works with the real extension 1.2.0 in their Chrome.
 
 ### 2026-12-08: Google Ads to Excel (extension 1.1.0)
 - Owner's request: an Excel sheet of the ads on a Google Ads Transparency Center page (e.g. `?region=IN&domain=clovedental.in`), with the text in columns by kind: headlines, descriptions, sitelinks, callouts and so on.
